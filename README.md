@@ -7,7 +7,9 @@ Instead of guessing what happened inside a long AI run, Sandwich records each st
 ## What Sandwich Does
 
 - **Explains every step**: Shows what the AI chose, what other options it rejected, and what inputs drove the choice.
-- **Finds hidden reasons**: When the AI does not explain why it picked a path, Sandwich reconstructs the likely reason from the context and scores.
+- **Separates Observed Evidence from Reconstructed Rationale**:
+  - **Observed decision evidence**: Information actually recorded during execution (explicit rationales, context attributions, scores, alternatives, assumptions).
+  - **Reconstructed rationale**: A plausible post-hoc explanation inferred afterward when no rationale was recorded. A reconstructed explanation **cannot** establish an AI model's actual hidden internal reasoning, and Sandwich labels it explicitly as post-hoc.
 - **Pinpoints proof & design failures**: If a math proof or system design fails at the end, Sandwich traces backward to find the exact earlier step that caused it.
 - **Monitors token waste**: Tracks how many tokens were spent in each thinking mode (like chain-of-thought or backtracking) and highlights where tokens were wasted on failed or redundant steps.
 - **Exports an interactive HTML report**: Generates a single HTML file you can open in any browser to inspect the timeline.

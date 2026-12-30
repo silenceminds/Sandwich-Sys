@@ -26,6 +26,10 @@ class StepExplanation:
     name: str
     chosen_action: str
     rationale: str
+    rationale_source: str  # "observed" (recorded during execution) or "reconstructed" (inferred post-hoc)
+    observed_rationale: str | None
+    reconstructed_rationale: str | None
+    epistemic_note: str
     confidence: float | None
     score: float | None
     top_attributions: list[dict[str, Any]] = field(default_factory=list)
@@ -70,12 +74,24 @@ class SandwichAnalyzer:
                     "chosen_action": parent.chosen_action,
                 })
 
+        has_observed = bool(step.rationale.strip())
+        observed = step.rationale.strip() if has_observed else None
+        reconstructed = None if has_observed else self.infer_hidden_rationale(step_id)
+
         return StepExplanation(
             step_id=step.step_id,
             index=step.index,
             name=step.name,
             chosen_action=step.chosen_action,
-            rationale=step.rationale or "No explicit rationale recorded.",
+            rationale=observed if observed is not None else (reconstructed or ""),
+            rationale_source="observed" if has_observed else "reconstructed",
+            observed_rationale=observed,
+            reconstructed_rationale=reconstructed,
+            epistemic_note=(
+                "Observed decision evidence recorded during execution."
+                if has_observed
+                else "Reconstructed post-hoc from observed evidence; does not establish the AI model's actual hidden internal reasoning."
+            ),
             confidence=step.confidence,
             score=step.score,
             top_attributions=top_attrs,
@@ -240,13 +256,16 @@ class SandwichAnalyzer:
         return anomalies
 
     def infer_hidden_rationale(self, step_id: str) -> str:
-        """Reconstruct why the AI likely chose this path when no explicit rationale was given."""
+        """Reconstruct a plausible post-hoc explanation from observed evidence when no rationale was recorded.
+
+        Note: A reconstructed rationale does not establish the AI model's actual hidden internal reasoning.
+        """
         step = self.trace.get_step(step_id)
         if step is None:
             raise ValueError(f"Step '{step_id}' not found")
 
         if step.rationale.strip():
-            return step.rationale
+            return f"Observed rationale: {step.rationale.strip()}"
 
         clues: list[str] = []
         if step.attributions:
@@ -273,8 +292,8 @@ class SandwichAnalyzer:
             clues.append(f"Relied on assumptions: {', '.join(step.assumptions)}")
 
         if not clues:
-            return f"No explicit rationale or attributions recorded for '{step.chosen_action}'."
-        return "Inferred rationale: " + "; ".join(clues) + "."
+            return f"No observed rationale or decision evidence recorded for '{step.chosen_action}'."
+        return "Reconstructed rationale (post-hoc, not observed internal reasoning): " + "; ".join(clues) + "."
 
     def localize_failure(self) -> dict[str, Any]:
         """Trace backward from a failed final step to pinpoint the earliest root-cause step."""

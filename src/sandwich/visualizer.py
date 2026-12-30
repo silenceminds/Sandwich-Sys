@@ -129,7 +129,7 @@ def render_html(trace: Trace) -> str:
         <div class="section">
           <h3>Step #${{esc(step.index)}}: ${{esc(step.name)}}</h3>
           <p><strong>Chosen Action:</strong> <code>${{esc(step.chosen_action)}}</code></p>
-          <p><strong>Rationale:</strong> ${{step.rationale ? esc(step.rationale) : "<em>None recorded</em>"}}</p>
+          <p><strong>Observed Rationale:</strong> ${{step.rationale ? esc(step.rationale) : "<em>No observed rationale recorded during execution</em>"}}</p>
           <p style="font-size:12px;color:var(--muted)">
             Kind: ${{esc(step.kind)}} · Confidence: ${{esc(step.confidence ?? "N/A")}} · Score: ${{esc(step.score ?? "N/A")}} · Duration: ${{esc(step.duration_ms ?? "N/A")}} ms
           </p>
